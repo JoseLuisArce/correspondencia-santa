@@ -187,9 +187,8 @@ export default function Home() {
           {Array.from({ length: GARLAND_COUNT }).map((_, index) => (
             <span
               key={index}
-              className={`garland-light ${
-                index % 2 === 1 ? "hidden sm:inline-block" : "inline-block"
-              }`}
+              className={`garland-light ${index % 2 === 1 ? "hidden sm:inline-block" : "inline-block"
+                }`}
             />
           ))}
         </div>
@@ -273,9 +272,8 @@ export default function Home() {
                       Tu carta para Santa
                     </label>
                     <span
-                      className={`text-xs font-medium ${
-                        cercaDelLimite ? "text-[#B91C1C]" : "text-[#6E5E54]"
-                      }`}
+                      className={`text-xs font-medium ${cercaDelLimite ? "text-[#B91C1C]" : "text-[#6E5E54]"
+                        }`}
                     >
                       {caracteresUsados}/{MAX_CARACTERES}
                     </span>
@@ -419,9 +417,8 @@ export default function Home() {
                     <circle cx="41.5" cy="27.5" r="1.4" fill="#FDE68A" />
                     {/* Banderita animada */}
                     <g
-                      className={`mailbox-flag ${
-                        enviando ? "mailbox-flag-raised" : ""
-                      }`}
+                      className={`mailbox-flag ${enviando ? "mailbox-flag-raised" : ""
+                        }`}
                     >
                       <circle cx="46" cy="24" r="2" fill="#FDE68A" />
                       <path d="M46 24V12h8v5h-6v7z" fill="#FDE68A" />
@@ -446,11 +443,10 @@ export default function Home() {
                     role="tab"
                     aria-selected={pestana === "postal"}
                     onClick={() => setPestana("postal")}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
-                      pestana === "postal"
-                        ? "bg-[#991B1B] text-white shadow-xs"
-                        : "text-[#5C4E46] hover:text-[#1F1916]"
-                    }`}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${pestana === "postal"
+                      ? "bg-[#991B1B] text-white shadow-xs"
+                      : "text-[#5C4E46] hover:text-[#1F1916]"
+                      }`}
                   >
                     Postal de Santa
                   </button>
@@ -459,11 +455,10 @@ export default function Home() {
                     role="tab"
                     aria-selected={pestana === "recientes"}
                     onClick={() => setPestana("recientes")}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${
-                      pestana === "recientes"
-                        ? "bg-[#991B1B] text-white shadow-xs"
-                        : "text-[#5C4E46] hover:text-[#1F1916]"
-                    }`}
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${pestana === "recientes"
+                      ? "bg-[#991B1B] text-white shadow-xs"
+                      : "text-[#5C4E46] hover:text-[#1F1916]"
+                      }`}
                   >
                     Cartas recientes ({cartasRecientes.length})
                   </button>
