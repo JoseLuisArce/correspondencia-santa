@@ -151,13 +151,23 @@ export default function Home() {
       <header className="relative z-10 border-b border-[#E7D8C5] bg-gradient-to-b from-[#991B1B] to-[#7F1D1D] text-[#FFFDF9] shadow-sm">
         <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FDE68A]">
-                Servicio Postal del Polo Norte
-              </p>
-              <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight sm:text-3xl">
-                La Correspondencia de Santa
-              </h1>
+            <div className="flex items-center gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#FDE68A]">
+                  Servicio Postal del Polo Norte
+                </p>
+                <h1 className="mt-1 font-serif text-2xl font-bold tracking-tight sm:text-3xl">
+                  La Correspondencia de Santa
+                </h1>
+              </div>
+              <img
+                src="/santa.png"
+                alt=""
+                aria-hidden="true"
+                loading="eager"
+                decoding="async"
+                className="h-10 w-10 shrink-0 object-contain sm:h-14 sm:w-14"
+              />
             </div>
             <div className="inline-flex items-center gap-2 self-start rounded-full border border-[#FDE68A]/40 bg-[#450A0A]/40 px-3.5 py-1.5 text-xs font-medium text-[#FEF3C7] sm:self-auto">
               <span
