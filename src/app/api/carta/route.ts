@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generarRespuesta } from "@/lib/santa";
+import { GoogleGenAI } from "@google/genai";
 import { agregarCarta, obtenerCartasRecientes } from "@/lib/store";
+
+const MODEL_ID = "gemini-3.8-flash";
+const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || "gdp-event-jjsqr5";
+const LOCATION = "global";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -68,11 +72,50 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const respuesta = generarRespuesta({
-    nombre: nombreLimpio,
-    ciudad: ciudadLimpia,
-    carta: cartaLimpia,
-  });
+  let respuesta = "";
+  const projectId = PROJECT_ID;
+
+  try {
+    const ai = new GoogleGenAI({
+      vertexai: true,
+      project: projectId,
+      location: LOCATION,
+    });
+
+    const aiResponse = await ai.models.generateContent({
+      model: MODEL_ID,
+      contents: `Nombre: ${nombreLimpio}\nCiudad: ${ciudadLimpia}\nCarta:\n${cartaLimpia}`,
+      config: {
+        maxOutputTokens: 1024,
+        systemInstruction:
+          "Eres Santa Claus respondiendo cartas desde el Polo Norte en español. " +
+          "Responde con calidez, magia navideña y alegría (puedes mencionar a los elfos del taller o a Rodolfo el reno de forma natural). " +
+          "Dirígete a la persona por su nombre, menciona su ciudad y responde específicamente a lo que escribió en su carta. " +
+          "Mantén la respuesta en 2 o 3 párrafos breves y cálidos, y firma al final como Santa Claus.",
+      },
+    });
+
+    respuesta = aiResponse.text?.trim() ?? "";
+  } catch (err) {
+    console.error("Error al generar respuesta con Vertex AI:", err);
+    return NextResponse.json(
+      {
+        error:
+          "El buzón del Polo Norte está saturado en este momento. Inténtalo de nuevo en unos segundos.",
+      },
+      { status: 502 }
+    );
+  }
+
+  if (!respuesta) {
+    return NextResponse.json(
+      {
+        error:
+          "Santa no pudo escribir su respuesta en este momento. Inténtalo de nuevo.",
+      },
+      { status: 502 }
+    );
+  }
 
   const registro = agregarCarta({
     nombre: nombreLimpio,
@@ -81,5 +124,5 @@ export async function POST(request: NextRequest) {
     respuesta,
   });
 
-  return NextResponse.json({ carta: registro }, { status: 201 });
+  return NextResponse.json({ respuesta, carta: registro }, { status: 201 });
 }

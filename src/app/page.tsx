@@ -117,18 +117,32 @@ export default function Home() {
       });
 
       const data = (await res.json()) as {
+        respuesta?: string;
         carta?: CartaRegistro;
         error?: string;
       };
 
-      if (!res.ok || !data.carta) {
+      const respuestaTexto = data.respuesta ?? data.carta?.respuesta;
+
+      if (!res.ok || !respuestaTexto) {
         setError(
           data.error ?? "No pudimos entregar tu carta. Inténtalo de nuevo."
         );
         return;
       }
 
-      setPostalActual(data.carta);
+      setPostalActual(
+        data.carta
+          ? { ...data.carta, respuesta: respuestaTexto }
+          : {
+              id: crypto.randomUUID(),
+              nombre: nombreLimpio,
+              ciudad: ciudadLimpia,
+              carta: cartaLimpia,
+              respuesta: respuestaTexto,
+              fecha: new Date().toISOString(),
+            }
+      );
       setCarta("");
       await cargarCartasRecientes();
     } catch {
