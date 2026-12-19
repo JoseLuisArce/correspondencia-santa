@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
-import { agregarCarta, obtenerCartasRecientes } from "@/lib/store";
+import { guardarCartaEnFirestore } from "@/lib/firestore";
+import { obtenerCartasRecientes } from "@/lib/store";
 
 const MODEL_ID = "gemini-3.8-flash";
 const PROJECT_ID = process.env.GOOGLE_CLOUD_PROJECT || "gdp-event-jjsqr5";
@@ -117,12 +118,34 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const registro = agregarCarta({
-    nombre: nombreLimpio,
-    ciudad: ciudadLimpia,
-    carta: cartaLimpia,
-    respuesta,
-  });
+  let cartaId: string = crypto.randomUUID();
+  let fecha = new Date().toISOString();
 
-  return NextResponse.json({ respuesta, carta: registro }, { status: 201 });
+  try {
+    const guardado = await guardarCartaEnFirestore({
+      nombre: nombreLimpio,
+      ciudad: ciudadLimpia,
+      carta: cartaLimpia,
+      respuesta,
+    });
+    cartaId = guardado.id;
+    fecha = guardado.createdAt;
+  } catch (err) {
+    console.error("Error al guardar la carta en Firestore:", err);
+  }
+
+  return NextResponse.json(
+    {
+      respuesta,
+      carta: {
+        id: cartaId,
+        nombre: nombreLimpio,
+        ciudad: ciudadLimpia,
+        carta: cartaLimpia,
+        respuesta,
+        fecha,
+      },
+    },
+    { status: 201 }
+  );
 }

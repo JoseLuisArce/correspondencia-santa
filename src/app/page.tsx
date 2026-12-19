@@ -2,7 +2,6 @@
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Snowfall } from "@/components/Snowfall";
-import type { CartaRegistro } from "@/lib/santa";
 
 const MAX_CARACTERES = 500;
 const GARLAND_COUNT = 18;
@@ -32,7 +31,25 @@ const SUGERENCIAS_RAPIDAS = [
 
 type PestanaActiva = "postal" | "recientes";
 
-function formatearFecha(iso: string): string {
+interface CartaRecienteItem {
+  id: string;
+  nombre: string;
+  ciudad: string;
+  respuesta: string;
+  createdAt: string | null;
+}
+
+interface PostalVista {
+  id: string;
+  nombre: string;
+  ciudad: string;
+  respuesta: string;
+  fecha: string;
+  carta?: string;
+}
+
+function formatearFecha(iso: string | null): string {
+  if (!iso) return "Reciente";
   try {
     return new Intl.DateTimeFormat("es-ES", {
       day: "numeric",
@@ -54,15 +71,15 @@ export default function Home() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const [postalActual, setPostalActual] = useState<CartaRegistro | null>(null);
-  const [cartasRecientes, setCartasRecientes] = useState<CartaRegistro[]>([]);
+  const [postalActual, setPostalActual] = useState<PostalVista | null>(null);
+  const [cartasRecientes, setCartasRecientes] = useState<CartaRecienteItem[]>([]);
   const [cargandoRecientes, setCargandoRecientes] = useState(true);
 
   const cargarCartasRecientes = useCallback(async () => {
     try {
-      const res = await fetch("/api/carta?limit=10", { cache: "no-store" });
+      const res = await fetch("/api/cartas", { cache: "no-store" });
       if (!res.ok) return;
-      const data = (await res.json()) as { cartas?: CartaRegistro[] };
+      const data = (await res.json()) as { cartas?: CartaRecienteItem[] };
       if (Array.isArray(data.cartas)) {
         setCartasRecientes(data.cartas);
       }
@@ -118,7 +135,7 @@ export default function Home() {
 
       const data = (await res.json()) as {
         respuesta?: string;
-        carta?: CartaRegistro;
+        carta?: PostalVista;
         error?: string;
       };
 
@@ -468,7 +485,10 @@ export default function Home() {
                     type="button"
                     role="tab"
                     aria-selected={pestana === "recientes"}
-                    onClick={() => setPestana("recientes")}
+                    onClick={() => {
+                      setPestana("recientes");
+                      void cargarCartasRecientes();
+                    }}
                     className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition sm:text-sm ${pestana === "recientes"
                       ? "bg-[#991B1B] text-white shadow-xs"
                       : "text-[#5C4E46] hover:text-[#1F1916]"
@@ -536,14 +556,16 @@ export default function Home() {
                           {postalActual.respuesta}
                         </div>
 
-                        <div className="mt-6 rounded-xl border border-[#EFE3D3] bg-[#FAF3E8] p-3.5">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-[#6E5E54]">
-                            Tu carta enviada
-                          </p>
-                          <p className="mt-1 text-sm italic text-[#4A3D36]">
-                            “{postalActual.carta}”
-                          </p>
-                        </div>
+                        {postalActual.carta && (
+                          <div className="mt-6 rounded-xl border border-[#EFE3D3] bg-[#FAF3E8] p-3.5">
+                            <p className="text-xs font-semibold uppercase tracking-wide text-[#6E5E54]">
+                              Tu carta enviada
+                            </p>
+                            <p className="mt-1 text-sm italic text-[#4A3D36]">
+                              “{postalActual.carta}”
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </article>
                   ) : (
@@ -595,16 +617,22 @@ export default function Home() {
                               </span>
                             </p>
                             <span className="text-xs text-[#6E5E54]">
-                              {formatearFecha(item.fecha)}
+                              {formatearFecha(item.createdAt)}
                             </span>
                           </div>
-                          <p className="mt-2 text-sm leading-relaxed text-[#3A302A]">
-                            “{item.carta}”
+                          <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#3A302A]">
+                            {item.respuesta}
                           </p>
                           <button
                             type="button"
                             onClick={() => {
-                              setPostalActual(item);
+                              setPostalActual({
+                                id: item.id,
+                                nombre: item.nombre,
+                                ciudad: item.ciudad,
+                                respuesta: item.respuesta,
+                                fecha: item.createdAt ?? "",
+                              });
                               setPestana("postal");
                             }}
                             className="mt-2.5 text-xs font-semibold text-[#991B1B] hover:underline"
