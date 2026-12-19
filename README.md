@@ -6,7 +6,8 @@ Built as part of the **12 Días de Gemini** challenge (Código Facilito + Google
 
 ## 🔗 Live Demo
 
-- **Production URL:** https://correspondencia-santa-4monrrddja-uc.a.run.app
+- **Production URL (canonical):** https://correspondencia-santa-4monrrddja-uc.a.run.app
+- **Alternative URL:** https://correspondencia-santa-405988682358.us-central1.run.app
 
 ## 🧱 Tech Stack
 
